@@ -128,7 +128,8 @@
      "color": "#8dc3e0",
      "extra": 0.0,
      "gameId": "Blue Jelly Bead",
-     "gameApprox": true
+     "gameApprox": true,
+     "sheer": 0.55
     },
     {
      "id": "light-blue",
@@ -219,7 +220,8 @@
      "h": 160,
      "color": "#d9d8d8",
      "extra": 0.0,
-     "gameId": "White Jelly Bead"
+     "gameId": "White Jelly Bead",
+     "sheer": 0.66
     },
     {
      "id": "red",
@@ -1323,6 +1325,54 @@
       ]
      },
      "new": true
+    },
+    {
+     "id": "guardian-angel",
+     "name": "Guardian Angel",
+     "image": "assets/centerpieces/guardian-angel.webp",
+     "w": 233,
+     "h": 320,
+     "color": "#83878a",
+     "extra": 0.0,
+     "anchors": {
+      "left": [
+       0.111,
+       0.09
+      ],
+      "right": [
+       0.889,
+       0.09
+      ],
+      "bottom": [
+       0.4801,
+       0.9288
+      ]
+     },
+     "new": true
+    },
+    {
+     "id": "lady-guadalupe-deluxe",
+     "name": "Lady Guadalupe Deluxe",
+     "image": "assets/centerpieces/lady-guadalupe-deluxe.webp",
+     "w": 224,
+     "h": 320,
+     "color": "#a09d97",
+     "extra": 0.0,
+     "anchors": {
+      "left": [
+       0.1083,
+       0.1384
+      ],
+      "right": [
+       0.8883,
+       0.1291
+      ],
+      "bottom": [
+       0.5189,
+       0.9365
+      ]
+     },
+     "new": true
     }
    ]
   },
@@ -1454,6 +1504,223 @@
       "top": [
        0.4138,
        0.0425
+      ]
+     }
+    },
+    {
+     "id": "4-way-medal",
+     "name": "4 Way Medal",
+     "image": "assets/crucifixes/4-way-medal.webp",
+     "w": 354,
+     "h": 400,
+     "color": "#81817f",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.4775,
+       0.0774
+      ]
+     }
+    }
+   ]
+  },
+  "adoration-beads": {
+   "label": "Beads",
+   "items": [
+    {
+     "id": "black",
+     "name": "Black",
+     "image": "assets/adoration-beads/black.webp",
+     "w": 160,
+     "h": 160,
+     "color": "#1a1b1d",
+     "extra": 0.0
+    },
+    {
+     "id": "white",
+     "name": "White",
+     "image": "assets/adoration-beads/white.webp",
+     "w": 160,
+     "h": 160,
+     "color": "#c9c8be",
+     "extra": 0.0
+    },
+    {
+     "id": "red",
+     "name": "Red",
+     "image": "assets/adoration-beads/red.webp",
+     "w": 160,
+     "h": 160,
+     "color": "#82201a",
+     "extra": 0.0
+    },
+    {
+     "id": "orange",
+     "name": "Orange",
+     "image": "assets/adoration-beads/orange.webp",
+     "w": 160,
+     "h": 160,
+     "color": "#9f410c",
+     "extra": 0.0
+    },
+    {
+     "id": "light-brown",
+     "name": "Light Brown",
+     "image": "assets/adoration-beads/light-brown.webp",
+     "w": 160,
+     "h": 160,
+     "color": "#6a4d34",
+     "extra": 0.0
+    },
+    {
+     "id": "mint",
+     "name": "Mint",
+     "image": "assets/adoration-beads/mint.webp",
+     "w": 160,
+     "h": 160,
+     "color": "#648572",
+     "extra": 0.0
+    },
+    {
+     "id": "turquoise",
+     "name": "Turquoise",
+     "image": "assets/adoration-beads/turquoise.webp",
+     "w": 160,
+     "h": 160,
+     "color": "#316c6d",
+     "extra": 0.0
+    },
+    {
+     "id": "light-blue",
+     "name": "Light Blue",
+     "image": "assets/adoration-beads/light-blue.webp",
+     "w": 160,
+     "h": 160,
+     "color": "#567fa2",
+     "extra": 0.0
+    },
+    {
+     "id": "dark-blue",
+     "name": "Dark Blue",
+     "image": "assets/adoration-beads/dark-blue.webp",
+     "w": 160,
+     "h": 160,
+     "color": "#0c1064",
+     "extra": 0.0
+    },
+    {
+     "id": "purple",
+     "name": "Purple",
+     "image": "assets/adoration-beads/purple.webp",
+     "w": 160,
+     "h": 160,
+     "color": "#582c6e",
+     "extra": 0.0
+    },
+    {
+     "id": "maroon",
+     "name": "Maroon",
+     "image": "assets/adoration-beads/maroon.webp",
+     "w": 160,
+     "h": 160,
+     "color": "#5d2f40",
+     "extra": 0.0
+    },
+    {
+     "id": "hot-pink",
+     "name": "Hot Pink",
+     "image": "assets/adoration-beads/hot-pink.webp",
+     "w": 160,
+     "h": 160,
+     "color": "#ab3560",
+     "extra": 0.0
+    },
+    {
+     "id": "soft-pink",
+     "name": "Soft Pink",
+     "image": "assets/adoration-beads/soft-pink.webp",
+     "w": 160,
+     "h": 160,
+     "color": "#b58485",
+     "extra": 0.0
+    }
+   ]
+  },
+  "adoration-cross": {
+   "label": "Crucifix",
+   "items": [
+    {
+     "id": "4-way-medal",
+     "name": "4 Way Medal",
+     "image": "assets/adoration-crosses/4-way-medal.webp",
+     "w": 354,
+     "h": 400,
+     "color": "#81817f",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.4775,
+       0.0774
+      ]
+     }
+    },
+    {
+     "id": "celtic-cross",
+     "name": "Celtic Cross",
+     "image": "assets/adoration-crosses/celtic-cross.webp",
+     "w": 234,
+     "h": 400,
+     "color": "#94908a",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.4975,
+       0.0629
+      ]
+     }
+    },
+    {
+     "id": "large-deluxe-gold-cross",
+     "name": "Large Deluxe Gold Cross",
+     "image": "assets/adoration-crosses/large-deluxe-gold-cross.webp",
+     "w": 256,
+     "h": 400,
+     "color": "#a69474",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.4725,
+       0.0337
+      ]
+     }
+    },
+    {
+     "id": "large-gold-cross",
+     "name": "Large Gold Cross",
+     "image": "assets/adoration-crosses/large-gold-cross.webp",
+     "w": 216,
+     "h": 400,
+     "color": "#beb074",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.4925,
+       0.0581
+      ]
+     }
+    },
+    {
+     "id": "large-silver-cross",
+     "name": "Large Silver Cross",
+     "image": "assets/adoration-crosses/large-silver-cross.webp",
+     "w": 232,
+     "h": 400,
+     "color": "#9d9c96",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.4925,
+       0.048
       ]
      }
     }
@@ -2652,11 +2919,21 @@
   "rosary": {
    "label": "Rosary"
   },
+  "adoration": {
+   "label": "Adoration Rosary"
+  },
   "rope": {
    "label": "Orthodox Prayer Rope"
   }
  },
  "typeDefaults": {
+  "adoration": {
+   "beads": "black",
+   "heads": "silver",
+   "center": "st-benedict",
+   "cross": "large-silver-cross",
+   "cord": "black"
+  },
   "rope": {
    "beads": "black-wood",
    "spacers": "black",

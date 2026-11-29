@@ -26,6 +26,13 @@
       group: { beads: 'beads', heads: 'heads', center: 'center', cross: 'cross', cord: 'cord' },
       names: { beads: 'Beads', heads: 'Our Father beads', center: 'Centerpiece', cross: 'Crucifix', cord: 'Cord' }
     },
+    // Same rosary with bigger, soft silicone Hail Mary beads and its own larger crosses.
+    adoration: {
+      id: 'adoration', label: 'Adoration Rosary', short: 'Adoration', sectionKey: 'decades', sectionCount: 5, sectionLabel: 'Decade', tailLabel: 'Tail',
+      roles: ['beads', 'heads', 'center', 'cross', 'cord'],
+      group: { beads: 'adoration-beads', heads: 'heads', center: 'center', cross: 'adoration-cross', cord: 'cord' },
+      names: { beads: 'Silicone beads', heads: 'Our Father beads', center: 'Centerpiece', cross: 'Crucifix', cord: 'Cord' }
+    },
     rope: {
       id: 'rope', label: 'Orthodox Prayer Rope', short: 'Prayer Rope', sectionKey: 'sections', sectionCount: 3, sectionLabel: 'Section', tailLabel: 'Bottom bead',
       roles: ['beads', 'spacers', 'cross', 'tassel', 'cord'],
@@ -36,6 +43,7 @@
   // Small line icons for the tabs and the type switch (24x24, drawn with the text colour).
   const ICONS = {
     rosary: '<ellipse cx="12" cy="8.5" rx="6.2" ry="6" stroke-width="2.6" stroke-dasharray="0.01 3.1"/><path d="M12 14.6V17M9.8 20h4.4M12 17v5"/>',
+    adoration: '<circle cx="12" cy="9" r="3.4"/><path d="M12 1.8v2M12 14.2v2M4.8 9h2M17.2 9h2M6.9 3.9l1.4 1.4M15.7 12.7l1.4 1.4M17.1 3.9l-1.4 1.4M8.3 12.7l-1.4 1.4M12 16.4v4.4M7.5 21.5h9"/>',
     rope: '<circle cx="12" cy="8" r="6" stroke-width="2.6" stroke-dasharray="0.01 3.1"/><path d="M12 14v2M12 16.5l-3 3.5h6z" stroke-width="1.5"/><path d="M12 19.5v2.5" />',
     beads: '<circle cx="12" cy="12" r="7.5"/><path d="M8.6 9.4a4.4 4.4 0 0 1 3-2.1" stroke-linecap="round"/>',
     heads: '<circle cx="12" cy="12" r="7.5"/><path d="M12 8.2v7.6M8.2 11h7.6"/>',
@@ -46,6 +54,7 @@
     cord: '<path d="M3 14.5c3-8.5 6-8.5 9 0s6 8.5 9 0"/>'
   };
   const icon = (name) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
+  const FRAME = { x: 0, y: 0, w: SVG_W, h: SVG_H };
   const ROLE_OF_KIND = { bead: 'beads', head: 'heads', spacer: 'spacers', center: 'center' };
   const DRAFT_KEY = 'rosary-builder-draft-v2';
 
@@ -163,19 +172,18 @@
   // The loop hangs like a real rosary: a teardrop that is widest near the top and narrows
   // to the centerpiece. Slots are spaced evenly by arc length along that curve.
   const CX = 200, CY = 205, RX = 128, RY = 180;
-  const LOOP_BOTTOM = CY + RY;
 
-  function loopPoint(phi) {
-    const narrow = 1 - 0.4 * Math.pow(Math.max(0, Math.cos(phi)), 1.6);
-    return [CX - RX * Math.sin(phi) * narrow, CY + RY * Math.cos(phi)];
+  function loopPoint(phi, rx, cy, ry, pinch) {
+    const narrow = 1 - pinch * Math.pow(Math.max(0, Math.cos(phi)), 1.6); // how far the lower loop draws in
+    return [CX - rx * Math.sin(phi) * narrow, cy + ry * Math.cos(phi)];
   }
 
   // Dense polyline of the loop starting at the bottom, running clockwise on screen.
-  function sampleLoop(steps) {
+  function sampleLoop(steps, rx, cy, ry, pinch) {
     const pts = [];
     const cum = [0];
     for (let k = 0; k <= steps; k++) {
-      pts.push(loopPoint((k / steps) * 2 * Math.PI));
+      pts.push(loopPoint((k / steps) * 2 * Math.PI, rx, cy, ry, pinch));
       if (k > 0) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
     }
     return { pts, cum };
@@ -183,9 +191,12 @@
 
   const LOOP_COUNT = 55; // centerpiece + 5 decades of 10 beads + 4 Our Fathers
 
-  function buildLayout() {
+  // size: { rx, cy, ry, pinch, bead, head, even }. `even` spaces every position equally (the rosary); otherwise the gap between
+  // neighbours is equal, so big beads next to smaller Our Father beads never overlap.
+  function buildLayout(size) {
     // The centerpiece closes the loop, so 1 + 50 + 4 = 55 positions on the curve.
-    const { pts, cum } = sampleLoop(1200);
+    const { pts, cum } = sampleLoop(1200, size.rx, size.cy, size.ry, size.pinch);
+    const bottom = size.cy + size.ry;
     const total = cum[cum.length - 1];
     const at = (s) => {
       let k = 1;
@@ -193,27 +204,41 @@
       const f = (s - cum[k - 1]) / ((cum[k] - cum[k - 1]) || 1);
       return [pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * f, pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * f];
     };
-    const out = [{ id: 'Center', kind: 'center', x: CX, y: LOOP_BOTTOM, r: 17, decade: null }];
+    const out = [{ id: 'Center', kind: 'center', x: CX, y: bottom, r: 17, decade: null }];
     // Leave a gap either side of the centerpiece so the first/last beads never touch it.
     const unit = total / (LOOP_COUNT + 3.4);
+    const isHead = (i) => (i - 1) % 11 === 10;
+    const radius = (i) => (isHead(i) ? size.head : size.bead);
+    const dist = [0];
+    if (size.even) {
+      for (let i = 1; i < LOOP_COUNT; i++) dist[i] = (i + 1.7) * unit;
+    } else {
+      const edge = 2.7 * unit;
+      let widths = 0;
+      for (let i = 1; i < LOOP_COUNT - 1; i++) widths += radius(i) + radius(i + 1);
+      const gap = (total - 2 * edge - widths) / (LOOP_COUNT - 2);
+      dist[1] = edge;
+      for (let i = 2; i < LOOP_COUNT; i++) dist[i] = dist[i - 1] + radius(i - 1) + radius(i) + gap;
+    }
     for (let i = 1; i < LOOP_COUNT; i++) {
-      const [x, y] = at((i + 1.7) * unit);
-      const k = (i - 1) % 11;
-      if (k === 10) out.push({ id: `Bead-${i}`, kind: 'head', x, y, r: 9, decade: null });
-      else out.push({ id: `Bead-${i}`, kind: 'bead', x, y, r: 6.6, decade: Math.floor((i - 1) / 11) });
+      const [x, y] = at(dist[i]);
+      out.push({ id: `Bead-${i}`, kind: isHead(i) ? 'head' : 'bead', x, y, r: radius(i), decade: isHead(i) ? null : Math.floor((i - 1) / 11) });
     }
     // Tail: Our Father, 3 beads, Our Father. Their positions follow the centerpiece's bottom hole (see _computeGeo).
-    [['head', 9], ['bead', 6.6], ['bead', 6.6], ['bead', 6.6], ['head', 9]].forEach(([kind, r], n) => {
-      out.push({ id: `Bead-${LOOP_COUNT + n}`, kind, x: CX, y: LOOP_BOTTOM + 60 + n * 18, r, decade: kind === 'bead' ? 'tail' : null });
+    ['head', 'bead', 'bead', 'bead', 'head'].forEach((kind, n) => {
+      out.push({ id: `Bead-${LOOP_COUNT + n}`, kind, x: CX, y: bottom + 60 + n * 18, r: size[kind], decade: kind === 'bead' ? 'tail' : null });
     });
-    return { slots: out, pts, cum, total, unit };
+    return { slots: out, pts, cum, total, unit, bottom };
   }
-  const BUILT = buildLayout();
-  const LAYOUT = BUILT.slots;
-  const TAIL = LAYOUT.slice(LOOP_COUNT);
-  const ORDER = {};
-  LAYOUT.forEach((s, i) => { ORDER[s.id] = i; });
-  ORDER.Cross = LAYOUT.length;
+  // opts: { crossBox, tailGap (space between tail beads), frame (the part of the picture the stage shows) }
+  function rosaryLayout(size, opts) {
+    const built = buildLayout(size);
+    const tail = built.slots.slice(LOOP_COUNT);
+    const order = {};
+    built.slots.forEach((s, i) => { order[s.id] = i; });
+    order.Cross = built.slots.length;
+    return Object.assign({ slots: built.slots, tail, order, glide: tail.map((sl) => sl.id).concat('Cross'), loop: built }, opts);
+  }
 
   // Orthodox prayer rope: a circle of 3 sections x 11 "Jesus beads", a cross "spacer" before each section (one at the
   // bottom), then one more bead, the cross and the tassel hanging below the bottom spacer.
@@ -250,47 +275,51 @@
     order.Tassel = slots.length;
     order.Cross = slots.length + 1;
     const path = 'M' + pts.filter((_, k) => k % 6 === 0).map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L') + 'Z';
-    return { slots, tail: slots.slice(ROPE_N), order, glide: [], path };
+    return { slots, tail: slots.slice(ROPE_N), order, glide: [], path, frame: FRAME };
   }
   const LAYOUTS = {
-    rosary: { slots: LAYOUT, tail: TAIL, order: ORDER, glide: TAIL.map((sl) => sl.id).concat('Cross') },
+    rosary: rosaryLayout({ rx: RX, cy: CY, ry: RY, pinch: 0.4, bead: 6.6, head: 9, even: true }, { crossBox: [62, 108], tailGap: 2.4, frame: FRAME }),
+    // The larger rosary: a bigger loop with space between its big soft beads, and larger crosses. It needs more room than
+    // the other types, so the stage shows a taller area; the loop hangs in the same teardrop shape as the rosary.
+    adoration: rosaryLayout({ rx: 180, cy: 250, ry: 236, pinch: 0.4, bead: 10.2, head: 10, even: false },
+      { crossBox: [80, 126], tailGap: 4.6, frame: { x: 0, y: 0, w: 400, h: 812 } }),
     rope: buildRope()
   };
 
-  // Where the loop's cord ends tie on: the ear holes of the centerpiece photo sit on this line.
-  const EAR_Y = LOOP_BOTTOM - 6;
   const CENTER_BOX = [54, 72];
   const CROSS_BOX = [62, 108];
-  const CUT = BUILT.unit * 2.0; // the loop cord stops this far (arc length) from the bottom, then runs to the ears
 
-  function loopCord(earL, earR) {
-    const { pts, cum, total } = BUILT;
-    const mid = pts.filter((p, k) => cum[k] >= CUT && cum[k] <= total - CUT);
+  function loopCord(loop, earL, earR) {
+    const { pts, cum, total } = loop;
+    const cut = loop.unit * 2.0; // the loop cord stops this far (arc length) from the bottom, then runs to the ears
+    const mid = pts.filter((p, k) => cum[k] >= cut && cum[k] <= total - cut);
     const f = (p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
     return `M${f(earL)}L${mid.map(f).join('L')}L${f(earR)}`;
   }
 
-  // Place a centerpiece photo by its holes: ears on EAR_Y, mid-point on the centre line.
-  function placeCenter(item) {
+  // Place a centerpiece photo by its holes: ears just above the loop's lowest point, mid-point on the centre line.
+  function placeCenter(item, bottomY) {
     const a = item.anchors;
     if (item.image && a && a.left && a.right && a.bottom) {
       const [w, h] = fit(item, CENTER_BOX[0], CENTER_BOX[1]);
       const x = CX - ((a.left[0] + a.right[0]) / 2) * w;
-      const y = EAR_Y - ((a.left[1] + a.right[1]) / 2) * h;
+      const y = bottomY - 6 - ((a.left[1] + a.right[1]) / 2) * h; // the cord ends tie on at this line
       return {
         rect: { x, y, w, h }, cx: x + w / 2, cy: y + h / 2,
         earL: [x + a.left[0] * w, y + a.left[1] * h], earR: [x + a.right[0] * w, y + a.right[1] * h],
         bottom: [x + a.bottom[0] * w, y + a.bottom[1] * h]
       };
     }
-    return { rect: null, cx: CX, cy: LOOP_BOTTOM + 8, earL: [CX - 14, LOOP_BOTTOM - 2], earR: [CX + 14, LOOP_BOTTOM - 2], bottom: [CX, LOOP_BOTTOM + 26] };
+    return { rect: null, cx: CX, cy: bottomY + 8, earL: [CX - 14, bottomY - 2], earR: [CX + 14, bottomY - 2], bottom: [CX, bottomY + 26] };
   }
 
   // Hang a crucifix photo by its top hole.
   function placeCross(item, hx, hy, box) {
     const a = item.anchors;
     if (item.image && a && a.top) {
-      const [w, h] = fit(item, (box || CROSS_BOX)[0], (box || CROSS_BOX)[1]);
+      // a squat medal (the 4 Way Medal) would look oversized if it filled a crucifix's width
+      const k = item.w && item.h && item.w / item.h > 0.8 ? 0.8 : 1;
+      const [w, h] = fit(item, (box || CROSS_BOX)[0] * k, (box || CROSS_BOX)[1]);
       return { rect: { x: hx - a.top[0] * w, y: hy - a.top[1] * h, w, h }, x: hx, y: hy };
     }
     return { rect: null, x: hx, y: hy + 41 }; // drawn cross: its ring is 38 above its centre
@@ -305,6 +334,11 @@
   const PHOTO_SHADOW = 'filter:drop-shadow(.8px 1.4px 1px rgba(0,0,0,.38))';
 
   function beadSvg(x, y, r, item, id, attrs, src) {
+    if (item.image && item.sheer) {
+      // translucent gel: no drop-shadow disc behind it, so the string running through the bead stays visible
+      return `<g ${attrs}><image href="${esc(src(item.image))}" x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}" opacity="${item.sheer}"/>` +
+        `<circle cx="${x}" cy="${y}" r="${r * 0.96}" fill="none" stroke="${darken(item.color || '#cccccc', 0.32)}" stroke-width=".7" opacity=".8"/></g>`;
+    }
     if (item.image) {
       return `<g ${attrs}><circle cx="${x + 0.8}" cy="${y + 1.3}" r="${r * 0.96}" fill="rgba(0,0,0,.3)"/>` +
         `<image href="${esc(src(item.image))}" x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}"/></g>`;
@@ -376,13 +410,13 @@
 
   /* ------------------------------------------------------------------- styles */
   const CSS = `
-:host{display:block;container-type:inline-size;container-name:rb;max-width:1200px;margin-inline:auto;color:var(--rb-text,#f3ece0);font-family:var(--rb-font,Georgia,'Times New Roman',serif);
- --rb-accent:#c9a24a;--rb-card:#181614;--rb-border:#3a342b;--rb-muted:#a99f8e;--rb-stage:${STAGE}}
+:host{display:block;container-type:inline-size;container-name:rb;max-width:1200px;margin-inline:auto;color:var(--rb-text,#375534);font-family:var(--rb-font,Georgia,'Times New Roman',serif);
+ --rb-accent:#375534;--rb-on-accent:#fbf8f2;--rb-select:#f0c6a6;--rb-card:#fffdf9;--rb-tile:#f4ede4;--rb-border:#e2d3c2;--rb-line:#c9ab8f;--rb-muted:#6b7a65;--rb-stage:${STAGE}}
 *{box-sizing:border-box}
 button{font:inherit;color:inherit;cursor:pointer}
 .rb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
 .stage{position:sticky;top:12px;z-index:2;background:radial-gradient(circle at 50% 35%,#fbf8f2,var(--rb-stage) 70%);
- border-radius:18px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+ border-radius:18px;padding:10px;border:1px solid #e2d3c2;box-shadow:0 8px 24px rgba(90,60,35,.16)}
 .stage svg{display:block;width:100%;height:auto;max-height:calc(100vh - var(--rb-top,0px) - 40px);max-height:calc(100dvh - var(--rb-top,0px) - 40px);overflow:visible}
 .stage .ring{pointer-events:none}
 .stage{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -398,31 +432,31 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stage [data-group]{cursor:pointer;transition:filter .25s}
 .stage svg .dim{filter:saturate(.72) brightness(.9)}
 .panel{min-width:0;background:var(--rb-card);border:1px solid var(--rb-border);border-radius:18px;padding:16px}
-.types{display:flex;gap:4px;margin-bottom:12px;padding:4px;background:#211e1a;border:1px solid var(--rb-border);border-radius:999px}
+.types{display:flex;gap:4px;margin-bottom:12px;padding:4px;background:var(--rb-tile);border:1px solid var(--rb-border);border-radius:999px}
 .type{flex:1 1 0;border:0;background:transparent;border-radius:999px;padding:9px 10px;font-size:14px;line-height:1.1;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .2s,color .2s}
-.type:not(.on):hover{background:rgba(201,162,74,.12)}
+.type:not(.on):hover{background:rgba(55,85,52,.08)}
 .type .ic{width:22px;height:22px}
 .type .short{display:none}
 .ic{width:18px;height:18px;flex:0 0 auto}
 .tab{display:inline-flex;align-items:center;gap:7px}
-.type.on{background:var(--rb-accent);color:#1a1408;font-weight:700}
+.type.on{background:var(--rb-select);font-weight:700;box-shadow:0 1px 4px rgba(90,60,35,.25)}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
 .tab{flex:0 0 auto;border:1px solid var(--rb-border);background:transparent;border-radius:999px;padding:8px 14px;font-size:14px;white-space:nowrap}
-.tab.on{background:var(--rb-accent);border-color:var(--rb-accent);color:#1a1408;font-weight:700}
+.tab.on{background:var(--rb-select);border-color:var(--rb-line);font-weight:700}
 .targets{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 2px;font-size:13px;color:var(--rb-muted)}
 .targets.show{display:flex}
 .chip{border:1px solid var(--rb-border);background:transparent;border-radius:999px;padding:5px 11px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
 .chip.on{border-color:var(--rb-accent);color:var(--rb-accent)}
-.chip i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.25)}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.22)}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:14px}
-.opt{position:relative;border:1px solid var(--rb-border);background:#211e1a;border-radius:14px;padding:8px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;transition:transform .15s,border-color .15s}
+.opt{position:relative;border:1px solid var(--rb-border);background:var(--rb-tile);border-radius:14px;padding:8px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;transition:transform .15s,border-color .15s}
 .opt.sold,.opt.sold:hover{opacity:.55;cursor:not-allowed;transform:none;border-color:var(--rb-border)}
 .opt.sold .sw{filter:grayscale(.75)}
 .opt.sold .nm{text-decoration:line-through;text-decoration-color:#8a8070}
 .tag-sold{position:absolute;top:5px;left:5px;z-index:1;background:#8c2f2f;color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 7px;border-radius:999px;line-height:1.1;pointer-events:none}
-.tag-new{position:absolute;top:5px;left:5px;z-index:1;background:var(--rb-accent);color:#1a1408;font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:999px;line-height:1.1;pointer-events:none}
-.opt:hover{transform:translateY(-2px);border-color:#6a5d43}
-.opt.on{border-color:var(--rb-accent);box-shadow:0 0 0 1px var(--rb-accent) inset}
+.tag-new{position:absolute;top:5px;left:5px;z-index:1;background:var(--rb-accent);color:var(--rb-on-accent);font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:999px;line-height:1.1;pointer-events:none}
+.opt:hover{transform:translateY(-2px);border-color:var(--rb-line)}
+.opt.on{border-color:var(--rb-accent);background:#fbeadd;box-shadow:0 0 0 1.5px var(--rb-accent) inset}
 .opt:active{transform:scale(.95)}
 .opts.enter .opt{animation:rise .38s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 28ms)}
 @keyframes rise{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
@@ -433,7 +467,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sum{margin:16px 0 4px;border-top:1px solid var(--rb-border);padding-top:12px;font-size:13.5px;color:var(--rb-muted);display:grid;gap:3px}
 .sum b{color:var(--rb-text);font-weight:600}
 .row{display:flex;align-items:center;gap:10px;margin-top:12px}
-.cta{flex:1;border:0;border-radius:12px;background:var(--rb-accent);color:#1a1408;font-weight:700;font-size:16px;padding:14px 18px}
+.cta{flex:1;border:0;border-radius:12px;background:var(--rb-accent);color:var(--rb-on-accent);font-weight:700;font-size:16px;padding:14px 18px}
 .cta:disabled{opacity:.6;cursor:progress}
 .msg{margin-top:10px;font-size:14px;line-height:1.35;color:var(--rb-accent);text-align:center}
 .msg:empty{display:none}
@@ -456,7 +490,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  .sum div:first-child{grid-column:1/-1}
 }
 @container rb (max-width:700px){
- .type .full{display:none}.type .short{display:inline}.type{padding:9px 6px}
+ .type .full{display:none}.type .short{display:inline}.types{gap:2px;padding:3px}.type{flex:1 1 auto;min-width:0;padding:9px 4px;gap:5px;font-size:13px}.type .ic{width:18px;height:18px}
  /* Narrow layout (decided by the builder's own width, not the window): rosary pinned on top, swipeable option rows below, sticky buy bar. */
  .rb{grid-template-columns:minmax(0,1fr);gap:10px}
  .stage{top:0;padding:4px;border-radius:0 0 18px 18px;height:min(44vh,400px);height:min(44dvh,400px)}
@@ -477,7 +511,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  .sw{width:50px;height:50px}
  .sum{font-size:12.5px;margin-top:6px}
  .row{position:sticky;bottom:0;z-index:3;margin:10px -12px 0;padding:10px 12px max(12px,env(safe-area-inset-bottom));
-  background:linear-gradient(to bottom,rgba(24,22,20,0),var(--rb-card) 28%)}
+  background:linear-gradient(to bottom,rgba(255,253,249,0),var(--rb-card) 28%)}
  .ghost{padding:13px 0;width:48px;font-size:18px;text-align:center}
  .ghost .lbl{display:none}
  .cta{white-space:nowrap;font-size:15.5px;padding:14px 10px}
@@ -500,12 +534,12 @@ button{font:inherit;color:inherit;cursor:pointer}
  .sw{width:44px;height:44px}
  .sum{display:none}
  .cta{white-space:nowrap;font-size:15px;padding:13px 10px}
- .row{position:sticky;bottom:0;z-index:3;margin:8px -10px 0;padding:8px 10px;background:linear-gradient(to bottom,rgba(24,22,20,0),var(--rb-card) 28%)}
+ .row{position:sticky;bottom:0;z-index:3;margin:8px -10px 0;padding:8px 10px;background:linear-gradient(to bottom,rgba(255,253,249,0),var(--rb-card) 28%)}
 }}
 @media(hover:hover) and (pointer:fine){
- .tabs,.opts,.targets{scrollbar-width:thin;scrollbar-color:#6a5d43 transparent}
+ .tabs,.opts,.targets{scrollbar-width:thin;scrollbar-color:#c9ab8f transparent}
  .tabs::-webkit-scrollbar,.opts::-webkit-scrollbar,.targets::-webkit-scrollbar{display:block;height:8px}
- .tabs::-webkit-scrollbar-thumb,.opts::-webkit-scrollbar-thumb,.targets::-webkit-scrollbar-thumb{background:#6a5d43;border-radius:8px}
+ .tabs::-webkit-scrollbar-thumb,.opts::-webkit-scrollbar-thumb,.targets::-webkit-scrollbar-thumb{background:#c9ab8f;border-radius:8px}
  .tabs::-webkit-scrollbar-track,.opts::-webkit-scrollbar-track,.targets::-webkit-scrollbar-track{background:transparent}
  .tabs.grabbing,.opts.grabbing,.targets.grabbing{cursor:grabbing;scroll-snap-type:none}
 }
@@ -825,19 +859,19 @@ button{font:inherit;color:inherit;cursor:pointer}
     _computeGeo() {
       if (this._T.id === 'rope') return this._computeGeoRope();
       const s = this._state;
-      const c = placeCenter(this._items.center[s.center]);
+      const c = placeCenter(this._items.center[s.center], this._L.loop.bottom);
       const pos = {};
       this._L.slots.forEach((sl) => { pos[sl.id] = [sl.x, sl.y]; });
       pos.Center = [c.cx, c.cy];
       let y = c.bottom[1] + 18;
       let prevR = 9;
       this._L.tail.forEach((sl, i) => {
-        if (i > 0) y += prevR + sl.r + 2.4;
+        if (i > 0) y += prevR + sl.r + this._L.tailGap;
         pos[sl.id] = [c.bottom[0], y];
         prevR = sl.r;
       });
       const tailEnd = y + prevR + 11;
-      const cross = placeCross(this._items.cross[s.cross], c.bottom[0], tailEnd);
+      const cross = placeCross(this._items.cross[s.cross], c.bottom[0], tailEnd, this._L.crossBox);
       pos.Cross = [c.bottom[0], tailEnd];
       this._geo = { c, pos, tailEnd, cross };
     }
@@ -891,7 +925,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       if (this._T.id === 'rope') return this._ropeScene();
       const { c, pos, tailEnd, cross } = this._geo;
       const wc = this._items.cord[this._state.cord].color;
-      const loop = loopCord(c.earL, c.earR);
+      const loop = loopCord(this._L.loop, c.earL, c.earR);
       const tail = `M${c.bottom[0].toFixed(1)} ${c.bottom[1].toFixed(1)}V${tailEnd.toFixed(1)}`;
       let m = `<g data-group="cord"${this._dim('cord')}><path d="${loop}" fill="none" stroke="${darken(wc, 0.4)}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>` +
         `<path d="${loop}" fill="none" stroke="${lighten(wc, 0.25)}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>` +
@@ -903,12 +937,12 @@ button{font:inherit;color:inherit;cursor:pointer}
         const g = sl.kind === 'head' ? 'heads' : 'beads';
         const it = this._itemFor(sl);
         const dec = sl.decade != null ? ` data-decade="${sl.decade}"` : '';
-        m += beadSvg(pos[sl.id][0], pos[sl.id][1], sl.r, it, gid(g, it), `data-group="${g}"${dec} data-slot="${sl.id}"${this._dim(g)}`, src);
+        m += beadSvg(pos[sl.id][0], pos[sl.id][1], sl.r, it, this._gid(g, it), `data-group="${g}"${dec} data-slot="${sl.id}"${this._dim(g)}`, src);
       });
       const ci = this._items.center[this._state.center];
-      m += centerSvg(ci, gid('center', ci), CX, LOOP_BOTTOM + 8, 1.3, `data-group="center" data-slot="Center"${this._dim('center')}`, src, c.rect);
+      m += centerSvg(ci, this._gid('center', ci), CX, this._L.loop.bottom + 8, 1.3, `data-group="center" data-slot="Center"${this._dim('center')}`, src, c.rect);
       const xi = this._items.cross[this._state.cross];
-      m += crossSvg(xi, gid('cross', xi), cross.x, cross.y, 1, `data-group="cross" data-slot="Cross"${this._dim('cross')}`, src, cross.rect);
+      m += crossSvg(xi, this._gid('cross', xi), cross.x, cross.y, 1, `data-group="cross" data-slot="Cross"${this._dim('cross')}`, src, cross.rect);
       return m;
     }
 
@@ -978,7 +1012,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
     _rootPoint(cx, cy) {
       const m = this._$.stage.getScreenCTM();
-      if (!m) return [SVG_W / 2, SVG_H / 2];
+      if (!m) return this._middle();
       const p = new DOMPoint(cx, cy).matrixTransform(m.inverse());
       return [p.x, p.y];
     }
@@ -988,12 +1022,15 @@ button{font:inherit;color:inherit;cursor:pointer}
       return m && m.a ? 1 / m.a : 1;
     }
 
+    _middle() { const f = this._L.frame; return [f.x + f.w / 2, f.y + f.h / 2]; }
+
     // Keep the picture covering the frame so you can never pan it away.
     _clampView() {
       const v = this._view;
       v.k = Math.min(MAX_ZOOM, Math.max(1, v.k));
-      v.x = Math.min(0, Math.max(SVG_W - SVG_W * v.k, v.x));
-      v.y = Math.min(0, Math.max(SVG_H - SVG_H * v.k, v.y));
+      const f = this._L.frame;
+      v.x = Math.min(f.x * (1 - v.k), Math.max((f.x + f.w) * (1 - v.k), v.x));
+      v.y = Math.min(f.y * (1 - v.k), Math.max((f.y + f.h) * (1 - v.k), v.y));
       if (v.k === 1) { v.x = 0; v.y = 0; }
     }
 
@@ -1051,7 +1088,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       return { k, x: px - (px - v.x) * f, y: py - (py - v.y) * f };
     }
 
-    _zoomBy(factor) { this._tweenView(this._zoomTarget(factor, SVG_W / 2, SVG_H / 2)); }
+    _zoomBy(factor) { this._tweenView(this._zoomTarget(factor, ...this._middle())); }
 
     _resetView() { this._tweenView({ k: 1, x: 0, y: 0 }); }
 
@@ -1242,7 +1279,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       setTimeout(() => {
         const svg = this._$ && this._$.view;
         if (!svg || !svg.isConnected) return;
-        svg.insertAdjacentHTML('beforeend', `<circle class="ring" cx="${x}" cy="${y}" r="16" fill="none" stroke="#c9a24a" stroke-width="2.5" style="transform-box:fill-box;transform-origin:center"/>`);
+        svg.insertAdjacentHTML('beforeend', `<circle class="ring" cx="${x}" cy="${y}" r="16" fill="none" stroke="#c98f5f" stroke-width="2.5" style="transform-box:fill-box;transform-origin:center"/>`);
         const c = svg.lastElementChild;
         const a = c.animate([{ transform: 'scale(.6)', opacity: 0.85 }, { transform: 'scale(2.6)', opacity: 0 }], { duration: 560, easing: 'ease-out' });
         a.onfinish = () => c.remove();
@@ -1255,6 +1292,8 @@ button{font:inherit;color:inherit;cursor:pointer}
       const cat = this._catalog;
       const T = this._T;
       $.stage.setAttribute('data-active', this._tab);
+      const f = this._L.frame;
+      $.stage.setAttribute('viewBox', `${f.x} ${f.y} ${f.w} ${f.h}`);
       $.view.innerHTML = this._sceneMarkup();
       const slotMap = this._slotMap();
       const prev = this._prevSlots;
@@ -1287,7 +1326,11 @@ button{font:inherit;color:inherit;cursor:pointer}
       const src = (u) => this._src(u);
       const swatch = (it) => {
         const id = this._gid(g, it);
-        if (g === 'beads' || g === 'heads') return `<svg viewBox="-13 -13 26 26">${beadSvg(0, 0, 10, it, id, '', src)}</svg>`;
+        if (g === 'beads' || g === 'heads') {
+          // a see-through bead is shown threaded on a string, so customers see the string shows through it
+          const string = it.sheer ? '<path d="M-13 0H13" stroke="#1f1f23" stroke-width="2.4"/>' : '';
+          return `<svg viewBox="-13 -13 26 26">${string}${beadSvg(0, 0, 10, it, id, '', src)}</svg>`;
+        }
         if (g === 'spacers') return `<svg viewBox="-13 -13 26 26">${spacerSvg(0, 0, 11, it, '', src)}</svg>`;
         if (g === 'tassel') return `<svg viewBox="-22 -30 44 60">${tasselSvg(it, '', src, null, [40, 56])}</svg>`;
         if (g === 'center') return `<svg viewBox="${it.image ? '-20 -26 40 52' : '-19 -19 38 38'}">${centerSvg(it, id, 0, 0, 1, '', src)}</svg>`;
@@ -1378,9 +1421,10 @@ button{font:inherit;color:inherit;cursor:pointer}
     async exportPreview(width = 600) {
       await this._inlineImages();
       const w = width;
-      const h = Math.round((width * SVG_H) / SVG_W);
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SVG_W} ${SVG_H}" width="${w}" height="${h}">` +
-        `<defs>${this._defs}</defs><rect width="${SVG_W}" height="${SVG_H}" fill="${STAGE}"/>${this._sceneMarkup()}</svg>`;
+      const f = this._L.frame;
+      const h = Math.round((width * f.h) / f.w);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f.x} ${f.y} ${f.w} ${f.h}" width="${w}" height="${h}">` +
+        `<defs>${this._defs}</defs><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="${STAGE}"/>${this._sceneMarkup()}</svg>`;
       const img = new Image();
       await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
       const canvas = document.createElement('canvas');
