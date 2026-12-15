@@ -1533,7 +1533,7 @@
      "image": "assets/adoration-beads/black.webp",
      "w": 160,
      "h": 160,
-     "color": "#1a1b1d",
+     "color": "#18191c",
      "extra": 0.0
     },
     {
@@ -1542,7 +1542,7 @@
      "image": "assets/adoration-beads/white.webp",
      "w": 160,
      "h": 160,
-     "color": "#c9c8be",
+     "color": "#c7c5bb",
      "extra": 0.0
     },
     {
@@ -1551,7 +1551,7 @@
      "image": "assets/adoration-beads/red.webp",
      "w": 160,
      "h": 160,
-     "color": "#82201a",
+     "color": "#821e19",
      "extra": 0.0
     },
     {
@@ -1560,7 +1560,7 @@
      "image": "assets/adoration-beads/orange.webp",
      "w": 160,
      "h": 160,
-     "color": "#9f410c",
+     "color": "#9c3f0a",
      "extra": 0.0
     },
     {
@@ -1569,7 +1569,7 @@
      "image": "assets/adoration-beads/light-brown.webp",
      "w": 160,
      "h": 160,
-     "color": "#6a4d34",
+     "color": "#694b32",
      "extra": 0.0
     },
     {
@@ -1578,7 +1578,7 @@
      "image": "assets/adoration-beads/mint.webp",
      "w": 160,
      "h": 160,
-     "color": "#648572",
+     "color": "#628370",
      "extra": 0.0
     },
     {
@@ -1587,7 +1587,7 @@
      "image": "assets/adoration-beads/turquoise.webp",
      "w": 160,
      "h": 160,
-     "color": "#316c6d",
+     "color": "#2e696a",
      "extra": 0.0
     },
     {
@@ -1596,7 +1596,7 @@
      "image": "assets/adoration-beads/light-blue.webp",
      "w": 160,
      "h": 160,
-     "color": "#567fa2",
+     "color": "#547da0",
      "extra": 0.0
     },
     {
@@ -1605,7 +1605,7 @@
      "image": "assets/adoration-beads/dark-blue.webp",
      "w": 160,
      "h": 160,
-     "color": "#0c1064",
+     "color": "#0a0e62",
      "extra": 0.0
     },
     {
@@ -1614,7 +1614,7 @@
      "image": "assets/adoration-beads/purple.webp",
      "w": 160,
      "h": 160,
-     "color": "#582c6e",
+     "color": "#572a6d",
      "extra": 0.0
     },
     {
@@ -1623,7 +1623,7 @@
      "image": "assets/adoration-beads/maroon.webp",
      "w": 160,
      "h": 160,
-     "color": "#5d2f40",
+     "color": "#5a2c3e",
      "extra": 0.0
     },
     {
@@ -1632,7 +1632,7 @@
      "image": "assets/adoration-beads/hot-pink.webp",
      "w": 160,
      "h": 160,
-     "color": "#ab3560",
+     "color": "#a9325e",
      "extra": 0.0
     },
     {
@@ -1641,7 +1641,7 @@
      "image": "assets/adoration-beads/soft-pink.webp",
      "w": 160,
      "h": 160,
-     "color": "#b58485",
+     "color": "#b38283",
      "extra": 0.0
     }
    ]
@@ -1723,6 +1723,370 @@
        0.048
       ]
      }
+    }
+   ]
+  },
+  "wrap-center": {
+   "label": "Centerpiece",
+   "items": [
+    {
+     "id": "child-of-prague",
+     "name": "Child of Prague",
+     "image": "assets/wrap-centerpieces/child-of-prague.webp",
+     "w": 192,
+     "h": 192,
+     "color": "#918b7a",
+     "extra": 0.0
+    },
+    {
+     "id": "crucifixion-darker",
+     "name": "Crucifixion Darker",
+     "image": "assets/wrap-centerpieces/crucifixion-darker.webp",
+     "w": 192,
+     "h": 192,
+     "color": "#5d615e",
+     "extra": 0.0
+    },
+    {
+     "id": "crucifixion-lighter",
+     "name": "Crucifixion Lighter",
+     "image": "assets/wrap-centerpieces/crucifixion-lighter.webp",
+     "w": 192,
+     "h": 192,
+     "color": "#615e5b",
+     "extra": 0.0
+    },
+    {
+     "id": "holy-family-darker",
+     "name": "Holy Family Darker",
+     "image": "assets/wrap-centerpieces/holy-family-darker.webp",
+     "w": 192,
+     "h": 192,
+     "color": "#5f554c",
+     "extra": 0.0
+    },
+    {
+     "id": "holy-family-lighter",
+     "name": "Holy Family Lighter",
+     "image": "assets/wrap-centerpieces/holy-family-lighter.webp",
+     "w": 192,
+     "h": 192,
+     "color": "#877e62",
+     "extra": 0.0
+    },
+    {
+     "id": "immaculate-heart",
+     "name": "Immaculate Heart",
+     "image": "assets/wrap-centerpieces/immaculate-heart.webp",
+     "w": 192,
+     "h": 192,
+     "color": "#846e68",
+     "extra": 0.0
+    },
+    {
+     "id": "lady-guadalupe-1-0",
+     "name": "Lady Guadalupe 1.0",
+     "image": "assets/wrap-centerpieces/lady-guadalupe-1-0.webp",
+     "w": 192,
+     "h": 192,
+     "color": "#87745c",
+     "extra": 0.0
+    },
+    {
+     "id": "lady-guadalupe-2-0",
+     "name": "Lady Guadalupe 2.0",
+     "image": "assets/wrap-centerpieces/lady-guadalupe-2-0.webp",
+     "w": 192,
+     "h": 192,
+     "color": "#665648",
+     "extra": 0.0
+    },
+    {
+     "id": "lady-medjugorje",
+     "name": "Lady Medjugorje",
+     "image": "assets/wrap-centerpieces/lady-medjugorje.webp",
+     "w": 192,
+     "h": 192,
+     "color": "#95877f",
+     "extra": 0.0
+    },
+    {
+     "id": "miraculous-mary",
+     "name": "Miraculous Mary",
+     "image": "assets/wrap-centerpieces/miraculous-mary.webp",
+     "w": 192,
+     "h": 192,
+     "color": "#76776c",
+     "extra": 0.0
+    },
+    {
+     "id": "sacred-heart-2-0",
+     "name": "Sacred Heart 2.0",
+     "image": "assets/wrap-centerpieces/sacred-heart-2-0.webp",
+     "w": 192,
+     "h": 192,
+     "color": "#848077",
+     "extra": 0.0
+    },
+    {
+     "id": "sacred-heart-3-0",
+     "name": "Sacred Heart 3.0",
+     "image": "assets/wrap-centerpieces/sacred-heart-3-0.webp",
+     "w": 192,
+     "h": 192,
+     "color": "#827461",
+     "extra": 0.0
+    },
+    {
+     "id": "st-jude",
+     "name": "St. Jude",
+     "image": "assets/wrap-centerpieces/st-jude.webp",
+     "w": 192,
+     "h": 192,
+     "color": "#75825e",
+     "extra": 0.0
+    },
+    {
+     "id": "st-therese",
+     "name": "St. Therese",
+     "image": "assets/wrap-centerpieces/st-therese.webp",
+     "w": 192,
+     "h": 192,
+     "color": "#817d72",
+     "extra": 0.0
+    }
+   ]
+  },
+  "wrap-cross": {
+   "label": "Crucifix",
+   "items": [
+    {
+     "id": "black-crucifix",
+     "name": "Black Crucifix",
+     "image": "assets/wrap-crosses/black-crucifix.webp",
+     "w": 263,
+     "h": 400,
+     "color": "#212123",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.5,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "dark-blue-crucifix",
+     "name": "Dark Blue Crucifix",
+     "image": "assets/wrap-crosses/dark-blue-crucifix.webp",
+     "w": 253,
+     "h": 400,
+     "color": "#0d2565",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.5,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "dark-brown-crucifix",
+     "name": "Dark Brown Crucifix",
+     "image": "assets/wrap-crosses/dark-brown-crucifix.webp",
+     "w": 260,
+     "h": 400,
+     "color": "#4d3325",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.5,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "dark-purple-crucifix",
+     "name": "Dark Purple Crucifix",
+     "image": "assets/wrap-crosses/dark-purple-crucifix.webp",
+     "w": 257,
+     "h": 400,
+     "color": "#491a6b",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.5,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "gray-crucifix",
+     "name": "Gray Crucifix",
+     "image": "assets/wrap-crosses/gray-crucifix.webp",
+     "w": 259,
+     "h": 400,
+     "color": "#767573",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.5,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "green-crucifix",
+     "name": "Green Crucifix",
+     "image": "assets/wrap-crosses/green-crucifix.webp",
+     "w": 254,
+     "h": 400,
+     "color": "#505937",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.5,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "light-blue-crucifix",
+     "name": "Light Blue Crucifix",
+     "image": "assets/wrap-crosses/light-blue-crucifix.webp",
+     "w": 252,
+     "h": 400,
+     "color": "#4994b5",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.5,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "light-brown-crucifix",
+     "name": "Light Brown Crucifix",
+     "image": "assets/wrap-crosses/light-brown-crucifix.webp",
+     "w": 253,
+     "h": 400,
+     "color": "#8d6841",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.5,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "light-purple-crucifix",
+     "name": "Light Purple Crucifix",
+     "image": "assets/wrap-crosses/light-purple-crucifix.webp",
+     "w": 256,
+     "h": 400,
+     "color": "#5a3889",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.5,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "pink-crucifix",
+     "name": "Pink Crucifix",
+     "image": "assets/wrap-crosses/pink-crucifix.webp",
+     "w": 250,
+     "h": 400,
+     "color": "#d27c8b",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.5,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "red-crucifix",
+     "name": "Red Crucifix",
+     "image": "assets/wrap-crosses/red-crucifix.webp",
+     "w": 256,
+     "h": 400,
+     "color": "#a9190f",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.5,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "white-crucifix",
+     "name": "White Crucifix",
+     "image": "assets/wrap-crosses/white-crucifix.webp",
+     "w": 252,
+     "h": 400,
+     "color": "#d5cfcc",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.5,
+       0.0
+      ]
+     }
+    },
+    {
+     "id": "plain-black-cross",
+     "name": "Plain Black Cross",
+     "image": "assets/wrap-crosses/plain-black-cross.webp",
+     "w": 266,
+     "h": 348,
+     "color": "#19191c",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.5,
+       0.0
+      ]
+     },
+     "size": 0.74
+    },
+    {
+     "id": "plain-silver-cross",
+     "name": "Plain Silver Cross",
+     "image": "assets/wrap-crosses/plain-silver-cross.webp",
+     "w": 191,
+     "h": 279,
+     "color": "#47474a",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.5,
+       0.0
+      ]
+     },
+     "size": 0.62
+    },
+    {
+     "id": "plain-white-cross",
+     "name": "Plain White Cross",
+     "image": "assets/wrap-crosses/plain-white-cross.webp",
+     "w": 299,
+     "h": 400,
+     "color": "#b5b1ad",
+     "extra": 0.0,
+     "anchors": {
+      "top": [
+       0.5,
+       0.0
+      ]
+     },
+     "size": 0.74
     }
    ]
   },
@@ -2924,9 +3288,19 @@
   },
   "rope": {
    "label": "Orthodox Prayer Rope"
+  },
+  "wrap": {
+   "label": "Rosary Wrap"
   }
  },
  "typeDefaults": {
+  "wrap": {
+   "beads": "black",
+   "heads": "silver",
+   "center": "miraculous-mary",
+   "cross": "black-crucifix",
+   "cord": "black"
+  },
   "adoration": {
    "beads": "black",
    "heads": "silver",

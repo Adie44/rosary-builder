@@ -33,6 +33,15 @@
       group: { beads: 'adoration-beads', heads: 'heads', center: 'center', cross: 'adoration-cross', cord: 'cord' },
       names: { beads: 'Silicone beads', heads: 'Our Father beads', center: 'Centerpiece', cross: 'Crucifix', cord: 'Cord' }
     },
+    // The same five decades threaded as one stretchy loop: the centerpiece (a picture pendant), the tail beads and the
+    // crucifix sit in the loop itself and nothing hangs below.
+    wrap: {
+      id: 'wrap', label: 'Rosary Wrap', short: 'Wrap', sectionKey: 'decades', sectionCount: 5, sectionLabel: 'Decade', tailLabel: 'Tail',
+      roles: ['beads', 'heads', 'center', 'cross', 'cord'],
+      group: { beads: 'beads', heads: 'heads', center: 'wrap-center', cross: 'wrap-cross', cord: 'cord' },
+      names: { beads: 'Beads', heads: 'Our Father beads', center: 'Centerpiece', cross: 'Crucifix', cord: 'Cord' },
+      tabLabels: { center: 'Centerpiece' }
+    },
     rope: {
       id: 'rope', label: 'Orthodox Prayer Rope', short: 'Prayer Rope', sectionKey: 'sections', sectionCount: 3, sectionLabel: 'Section', tailLabel: 'Bottom bead',
       roles: ['beads', 'spacers', 'cross', 'tassel', 'cord'],
@@ -44,6 +53,7 @@
   const ICONS = {
     rosary: '<ellipse cx="12" cy="8.5" rx="6.2" ry="6" stroke-width="2.6" stroke-dasharray="0.01 3.1"/><path d="M12 14.6V17M9.8 20h4.4M12 17v5"/>',
     adoration: '<circle cx="12" cy="9" r="3.4"/><path d="M12 1.8v2M12 14.2v2M4.8 9h2M17.2 9h2M6.9 3.9l1.4 1.4M15.7 12.7l1.4 1.4M17.1 3.9l-1.4 1.4M8.3 12.7l-1.4 1.4M12 16.4v4.4M7.5 21.5h9"/>',
+    wrap: '<ellipse cx="12" cy="12" rx="7.2" ry="9.6" stroke-width="2.6" stroke-dasharray="0.01 3.5"/>',
     rope: '<circle cx="12" cy="8" r="6" stroke-width="2.6" stroke-dasharray="0.01 3.1"/><path d="M12 14v2M12 16.5l-3 3.5h6z" stroke-width="1.5"/><path d="M12 19.5v2.5" />',
     beads: '<circle cx="12" cy="12" r="7.5"/><path d="M8.6 9.4a4.4 4.4 0 0 1 3-2.1" stroke-linecap="round"/>',
     heads: '<circle cx="12" cy="12" r="7.5"/><path d="M12 8.2v7.6M8.2 11h7.6"/>',
@@ -277,12 +287,31 @@
     const path = 'M' + pts.filter((_, k) => k % 6 === 0).map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L') + 'Z';
     return { slots, tail: slots.slice(ROPE_N), order, glide: [], path, frame: FRAME };
   }
+  // Rosary wrap: one closed loop. Positions depend on the crucifix's length, so they are worked out in _computeGeoWrap.
+  const WRAP = { cx: CX, cy: 340, rx: 183, ry: 287, pinch: 0.12, bead: 11, head: 13.5, center: 17, crossBox: [48, 82] };
+  // clockwise from the centerpiece: the five decades, the crucifix, then the tail beads back to the centerpiece
+  const WRAP_RING = ['Center'].concat(Array.from({ length: 54 }, (_, i) => `Bead-${i + 1}`), 'Cross', [59, 58, 57, 56, 55].map((n) => `Bead-${n}`));
+  function buildWrap() {
+    const { pts, cum } = sampleLoop(1800, WRAP.rx, WRAP.cy, WRAP.ry, WRAP.pinch);
+    const slots = [{ id: 'Center', kind: 'center', r: WRAP.center, decade: null }];
+    for (let i = 1; i < 60; i++) {
+      const head = i < LOOP_COUNT ? (i - 1) % 11 === 10 : i === 55 || i === 59;
+      const decade = head ? null : i < LOOP_COUNT ? Math.floor((i - 1) / 11) : 'tail';
+      slots.push({ id: `Bead-${i}`, kind: head ? 'head' : 'bead', r: head ? WRAP.head : WRAP.bead, decade, x: 0, y: 0 });
+    }
+    const order = {};
+    WRAP_RING.forEach((id, i) => { order[id] = i; });
+    const path = 'M' + pts.filter((_, k) => k % 8 === 0).map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L') + 'Z';
+    return { slots, order, glide: WRAP_RING.slice(), path, pts, cum, total: cum[cum.length - 1], frame: FRAME };
+  }
+
   const LAYOUTS = {
     rosary: rosaryLayout({ rx: RX, cy: CY, ry: RY, pinch: 0.4, bead: 6.6, head: 9, even: true }, { crossBox: [62, 108], tailGap: 2.4, frame: FRAME }),
     // The larger rosary: a bigger loop with space between its big soft beads, and larger crosses. It needs more room than
     // the other types, so the stage shows a taller area; the loop hangs in the same teardrop shape as the rosary.
     adoration: rosaryLayout({ rx: 180, cy: 250, ry: 236, pinch: 0.4, bead: 10.2, head: 10, even: false },
       { crossBox: [80, 126], tailGap: 4.6, frame: { x: 0, y: 0, w: 400, h: 812 } }),
+    wrap: buildWrap(),
     rope: buildRope()
   };
 
@@ -437,6 +466,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .type:not(.on):hover{background:rgba(55,85,52,.08)}
 .type .ic{width:22px;height:22px}
 .type .short{display:none}
+.types.many{display:grid;grid-template-columns:1fr 1fr;border-radius:20px}
 .ic{width:18px;height:18px;flex:0 0 auto}
 .tab{display:inline-flex;align-items:center;gap:7px}
 .type.on{background:var(--rb-select);font-weight:700;box-shadow:0 1px 4px rgba(90,60,35,.25)}
@@ -490,7 +520,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  .sum div:first-child{grid-column:1/-1}
 }
 @container rb (max-width:700px){
- .type .full{display:none}.type .short{display:inline}.types{gap:2px;padding:3px}.type{flex:1 1 auto;min-width:0;padding:9px 4px;gap:5px;font-size:13px}.type .ic{width:18px;height:18px}
+ .type .full{display:none}.type .short{display:inline}.types{gap:2px;padding:3px}.type{flex:1 1 auto;min-width:0;padding:9px 4px;gap:5px;font-size:13px}.type .ic{width:18px;height:18px}.types.many{display:flex;border-radius:999px}.types.many .ic{display:none}
  /* Narrow layout (decided by the builder's own width, not the window): rosary pinned on top, swipeable option rows below, sticky buy bar. */
  .rb{grid-template-columns:minmax(0,1fr);gap:10px}
  .stage{top:0;padding:4px;border-radius:0 0 18px 18px;height:min(44vh,400px);height:min(44dvh,400px)}
@@ -858,6 +888,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     // Positions of every moving part, from the chosen centerpiece's holes down to the crucifix's top hole.
     _computeGeo() {
       if (this._T.id === 'rope') return this._computeGeoRope();
+      if (this._T.id === 'wrap') return this._computeGeoWrap();
       const s = this._state;
       const c = placeCenter(this._items.center[s.center], this._L.loop.bottom);
       const pos = {};
@@ -893,6 +924,64 @@ button{font:inherit;color:inherit;cursor:pointer}
       this._geo = { pos, cross, tassel, hy };
     }
 
+    // Everything shares one loop with equal gaps; the stretch from the crucifix to the centerpiece sits at the bottom.
+    _computeGeoWrap() {
+      const L = this._L;
+      const item = this._items.cross[this._state.cross];
+      const cross = placeCross(item, CX, 0, WRAP.crossBox.map((v) => v * (item.size || 1)));
+      const size = cross.rect ? [cross.rect.w, cross.rect.h] : [40, 76];
+      const radius = {};
+      L.slots.forEach((sl) => { radius[sl.id] = sl.r; });
+      radius.Cross = size[1] / 2;
+      const gap = (L.total - WRAP_RING.reduce((t, id) => t + 2 * radius[id], 0)) / WRAP_RING.length;
+      const at = (d) => {
+        const s = ((d % L.total) + L.total) % L.total;
+        let k = 1;
+        while (k < L.cum.length - 1 && L.cum[k] < s) k++;
+        const f = (s - L.cum[k - 1]) / ((L.cum[k] - L.cum[k - 1]) || 1);
+        return [L.pts[k - 1][0] + (L.pts[k][0] - L.pts[k - 1][0]) * f, L.pts[k - 1][1] + (L.pts[k][1] - L.pts[k - 1][1]) * f];
+      };
+      const start = WRAP_RING.indexOf('Cross');
+      const ring = WRAP_RING.slice(start).concat(WRAP_RING.slice(0, start));
+      const bottomGroup = ring.slice(0, ring.indexOf('Center') + 1);
+      let d = -(bottomGroup.reduce((t, id) => t + 2 * radius[id], 0) + gap * (bottomGroup.length - 1)) / 2;
+      const pos = {};
+      let angle = 0;
+      ring.forEach((id) => {
+        const r = radius[id];
+        if (id === 'Cross') {
+          // laid along the cord, its top towards the next bead
+          const a = at(d), b = at(d + 2 * r);
+          pos.Cross = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          angle = (Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180) / Math.PI;
+        } else pos[id] = at(d + r);
+        d += 2 * r + gap;
+      });
+      const [x, y] = pos.Cross;
+      const rect = cross.rect ? { x: x - size[0] / 2, y: y - size[1] / 2, w: size[0], h: size[1] } : null;
+      this._geo = { pos, cross: { rect, x, y }, angle };
+    }
+
+    _wrapScene() {
+      const { pos, cross, angle } = this._geo;
+      const wc = this._items.cord[this._state.cord].color;
+      const src = (u) => this._src(u);
+      let m = `<g data-group="cord"${this._dim('cord')}>` +
+        `<path d="${this._L.path}" fill="none" stroke="${darken(wc, 0.4)}" stroke-width="3.2" stroke-linejoin="round"/>` +
+        `<path d="${this._L.path}" fill="none" stroke="${lighten(wc, 0.25)}" stroke-width="1.6" stroke-linejoin="round"/></g>`;
+      this._L.slots.forEach((sl) => {
+        const role = ROLE_OF_KIND[sl.kind];
+        const it = this._itemFor(sl);
+        const dec = sl.decade != null ? ` data-decade="${sl.decade}"` : '';
+        m += beadSvg(pos[sl.id][0], pos[sl.id][1], sl.r, it, this._gid(role, it), `data-group="${role}"${dec} data-slot="${sl.id}"${this._dim(role)}`, src);
+      });
+      const xi = this._items.cross[this._state.cross];
+      // the turn is on an outer group so the animations (which set their own transform) don't undo it
+      m += `<g transform="rotate(${angle.toFixed(1)} ${cross.x.toFixed(1)} ${cross.y.toFixed(1)})">` +
+        crossSvg(xi, this._gid('cross', xi), cross.x, cross.y, 1, `data-group="cross" data-slot="Cross"${this._dim('cross')}`, src, cross.rect) + '</g>';
+      return m;
+    }
+
     // data-group elements of the other tabs are dimmed (class "dim") while a tab is open
     _dim(role) { return this._tab === 'cord' || role === this._tab ? '' : ' class="dim"'; }
 
@@ -923,6 +1012,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     _sceneMarkup() {
       this._computeGeo();
       if (this._T.id === 'rope') return this._ropeScene();
+      if (this._T.id === 'wrap') return this._wrapScene();
       const { c, pos, tailEnd, cross } = this._geo;
       const wc = this._items.cord[this._state.cord].color;
       const loop = loopCord(this._L.loop, c.earL, c.earR);
@@ -1305,10 +1395,11 @@ button{font:inherit;color:inherit;cursor:pointer}
       this._glide(changed, prevPos);
 
       $.types.style.display = this._typeIds.length > 1 ? '' : 'none';
+      $.types.classList.toggle('many', this._typeIds.length > 3);
       $.types.innerHTML = this._typeIds.map((t) =>
         `<button class="type${t === this._type ? ' on' : ''}" role="tab" aria-selected="${t === this._type}" data-act="type" data-type="${t}" type="button">${icon(t)}<span class="full">${esc((cat.types && cat.types[t] && cat.types[t].label) || TYPES[t].label)}</span><span class="short">${esc(TYPES[t].short)}</span></button>`).join('');
       $.tabs.innerHTML = T.roles.map((g) =>
-        `<button class="tab${g === this._tab ? ' on' : ''}" role="tab" aria-selected="${g === this._tab}" data-act="tab" data-tab="${g}" type="button">${icon(g)}<span>${esc(cat.groups[T.group[g]].label)}</span></button>`).join('');
+        `<button class="tab${g === this._tab ? ' on' : ''}" role="tab" aria-selected="${g === this._tab}" data-act="tab" data-tab="${g}" type="button">${icon(g)}<span>${esc((T.tabLabels && T.tabLabels[g]) || cat.groups[T.group[g]].label)}</span></button>`).join('');
 
       const s = this._state;
       const showTargets = this._tab === 'beads';
@@ -1326,7 +1417,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       const src = (u) => this._src(u);
       const swatch = (it) => {
         const id = this._gid(g, it);
-        if (g === 'beads' || g === 'heads') {
+        if (g === 'beads' || T.group[g] === 'heads') {
           // a see-through bead is shown threaded on a string, so customers see the string shows through it
           const string = it.sheer ? '<path d="M-13 0H13" stroke="#1f1f23" stroke-width="2.4"/>' : '';
           return `<svg viewBox="-13 -13 26 26">${string}${beadSvg(0, 0, 10, it, id, '', src)}</svg>`;
