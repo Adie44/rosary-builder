@@ -624,7 +624,8 @@
        0.934
       ]
      },
-     "gameId": "holy family silver"
+     "gameId": "holy family silver",
+     "soldOut": true
     },
     {
      "id": "holy-spirit",
